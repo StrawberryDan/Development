@@ -66,11 +66,14 @@ function(find_strawberry_library)
 	list(APPEND ALL_NAMES ${LIBRARY_NAMES})
 
 	foreach (NAME ${ALL_NAMES})
-		if (EXISTS ${CMAKE_SOURCE_DIR}/../${NAME})
+		if (DEFINED $ENV{STRAWBERRY_DEVELOPMENT_ROOT} AND EXISTS $ENV{STRAWBERRY_DEVELOPMENT_ROOT}/${NAME})
+			strawberry_log(STATUS "Found library ${NAME} at $ENV{STRAWBERRY_DEVELOPMENT_ROOT}/${NAME}")
+			add_subdirectry($ENV{STRAWBERRY_DEVELOPMENT_ROOT}/${NAME})
+		else if (EXISTS ${CMAKE_SOURCE_DIR}/../${NAME})
 			strawberry_log(STATUS "Found library ${NAME} at ${CMAKE_CURRENT_SOURCE_DIR}/../${NAME}")
 			add_subdirectory(${CMAKE_SOURCE_DIR}/../${NAME} ${CMAKE_CURRENT_BINARY_DIR}/Strawberry/${NAME})
 		else ()
-			strawberry_log(STATUS "Failed to find library ${NAME} at ${CMAKE_CURRENT_SOURCE_DIR}/../${NAME}. Downloading from github at \"https://github.com/StrawberryDan/${NAME}.git\"")
+			strawberry_log(STATUS "Fetching library ${NAME} from github at \"https://github.com/StrawberryDan/${NAME}.git\"")
 			FetchContent_Declare(Strawberry${NAME}
 				GIT_REPOSITORY "https://github.com/StrawberryDan/${NAME}.git"
 				GIT_TAG "main")
